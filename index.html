@@ -14,7 +14,7 @@
   <div class="container">
     <h1 id="seqcosts">SeqCosts</h1>
 
-    <p>This <a href="https://github.com/databio/seqcosts">GitHub repository</a> provides an API and visualization of the cost of sequencing over time. Sequencing cost data comes from <a href="https://www.genome.gov/about-genomics/fact-sheets/DNA-Sequencing-Costs-Data">NHGRI DNA sequencing costs</a>. It also contains data for the growth of sequence data in SRA, with data from <a href="https://www.ncbi.nlm.nih.gov/Traces/sra/sra_stat.cgi">SRA stats</a>.</p>
+    <p>This <a href="https://github.com/databio/seqcosts">GitHub repository</a> provides data and visualizations of the cost of sequencing a human genome over time, and of the growth of the Sequence Read Archive.</p>
 
     <h2 id="motivation">Motivation</h2>
 
@@ -29,18 +29,32 @@
     <p>You can view full-page versions at:</p>
 
     <ul>
-      <li>Costs: <a href="https://databio.org/seqcosts/cost.html">https://databio.org/seqcosts/cost.html</a>.</li>
-      <li>SRA data: <a href="https://databio.org/seqcosts/sra.html">https://databio.org/seqcosts/sra.html</a>.</li>
+      <li>Costs: <a href="https://dev.databio.org/seqcosts/cost.html">https://dev.databio.org/seqcosts/cost.html</a>.</li>
+      <li>SRA data: <a href="https://dev.databio.org/seqcosts/sra.html">https://dev.databio.org/seqcosts/sra.html</a>.</li>
     </ul>
 
 
-    <h2 id="use">Use</h2>
+    <h2 id="data-sources">Data sources</h2>
 
-    <p>You can get the raw CSV data at:</p>
     <ul>
-      <li>Costs: <a href="https://databio.org/seqcosts/data/sequencing_cost.csv">https://databio.org/seqcosts/data/sequencing_cost.csv</a>.</li>
-      <li>SRA content: <a href="https://databio.org/seqcosts/data/sra_stat.csv">https://databio.org/seqcosts/data/sra_stat.csv</a>.</li>
+      <li><strong>NHGRI cost per genome</strong>: the classic series from <a href="https://www.genome.gov/about-genomics/fact-sheets/DNA-Sequencing-Costs-Data">NHGRI DNA sequencing costs</a>. NHGRI stopped adding data in May 2022.</li>
+      <li><strong>Reported prices</strong>: published prices for sequencing one human genome, which continue the record after NHGRI stopped. Each point links to its source. An AI model researches these four times a year, a second model checks every source, and a person approves each addition.</li>
+      <li><strong>SRA size</strong>: the total bytes stored in the <a href="https://www.ncbi.nlm.nih.gov/sra/docs/sragrowth/">Sequence Read Archive</a>.</li>
     </ul>
+
+    <p>The reported prices are not the same kind of number as the NHGRI series. NHGRI measured what its own sequencing centers actually spent. A reported price is what a vendor, a sequencing facility or a study <em>says</em> a genome costs, so vendor claims in particular run lower than real costs.</p>
+
+    <h2 id="use">Using the data</h2>
+
+    <p>You can get the raw CSV data at these URLs:</p>
+    <ul>
+      <li>Reported prices: <a href="https://dev.databio.org/seqcosts/data/reported_wgs_costs.csv">https://dev.databio.org/seqcosts/data/reported_wgs_costs.csv</a></li>
+      <li>NHGRI cost per genome: <a href="https://dev.databio.org/everyday-genomics/data/sequencing_cost_per_genome.csv">https://dev.databio.org/everyday-genomics/data/sequencing_cost_per_genome.csv</a></li>
+      <li>NHGRI cost per megabase: <a href="https://dev.databio.org/everyday-genomics/data/sequencing_cost_per_mb.csv">https://dev.databio.org/everyday-genomics/data/sequencing_cost_per_mb.csv</a></li>
+      <li>SRA bytes: <a href="https://dev.databio.org/everyday-genomics/data/sra_bytes.csv">https://dev.databio.org/everyday-genomics/data/sra_bytes.csv</a></li>
+    </ul>
+
+    <p>The <a href="https://github.com/databio/seqcosts#using-the-data">README</a> describes each column.</p>
 
     <h2 id="embed">Embed</h2>
 
@@ -52,7 +66,7 @@
 
     First, add this to inside &lt;head&gt;&lt;/head&gt;:
     <code><pre>
-      &lt;script src="https://databio.org/seqcosts/plot.js"&gt;&lt;/script&gt;
+      &lt;script src="https://dev.databio.org/seqcosts/plot.js"&gt;&lt;/script&gt;
       &lt;script src="https://cdn.jsdelivr.net/npm/vega@5.20.2"&gt;&lt;/script&gt;
       &lt;script src="https://cdn.jsdelivr.net/npm/vega-lite@5.1.1"&gt;&lt;/script&gt;
       &lt;script src="https://cdn.jsdelivr.net/npm/vega-embed@6.18.2"&gt;&lt;/script&gt;
@@ -79,13 +93,13 @@
     <p>You can embed the HTML page using an <code class="language-plaintext highlighter-rouge">&lt;iframe&gt;</code> like this:</p>
 
     <code><pre>
-      &lt;iframe src="https://databio.org/seqcosts/sra.html" width="950" height="550"&gt;&lt;/iframe&gt;
-      &lt;a style="font-size:0.6em" href="https://databio.org/seqcosts"&gt;databio.org/seqcosts&lt;/a&gt;
+      &lt;iframe src="https://dev.databio.org/seqcosts/sra.html" width="950" height="550"&gt;&lt;/iframe&gt;
+      &lt;a style="font-size:0.6em" href="https://dev.databio.org/seqcosts"&gt;dev.databio.org/seqcosts&lt;/a&gt;
     </pre></code>
 
     <h2 id="update">Update</h2>
 
-    <p>If you use this and notice it’s not updated, please add any new rows to <code class="language-plaintext highlighter-rouge">data/sequencing_costs.csv</code> via Pull Request.</p>
+    <p>The data updates itself. If you know of a published price that is missing, you can add a row to <code>data/reported_wgs_costs.csv</code> via pull request.</p>
 
   </div>
 
@@ -96,8 +110,8 @@
 
 
 <script>
-  plotSequenceCosts('visCosts', 400, 250)
-  plotSRAStats('visSRA', 400, 250)
+  plotSequenceCosts('visCosts', 500, 300)
+  plotSRAStats('visSRA', 500, 300)
 </script>
 
 <div style="margin:50px; text-align: center">Brought you to by<br><a href="https://databio.org"><img src="https://databio.org/images/logo/logo_databio_long.svg" alt="Sheffield lab of computational biology"></a>

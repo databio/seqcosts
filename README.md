@@ -1,40 +1,88 @@
 # SeqCosts
 
-This [GitHub repository](https://github.com/databio/seqcosts) provides an API and visualization of the cost of sequencing over time. Sequencing cost data comes from [NHGRI DNA sequencing costs](https://www.genome.gov/about-genomics/fact-sheets/DNA-Sequencing-Costs-Data). It also contains data for the growth of sequence data in SRA, with data from [SRA stats](https://www.ncbi.nlm.nih.gov/Traces/sra/sra_stat.cgi).
+This [GitHub repository](https://github.com/databio/seqcosts) provides data and visualizations of the cost of sequencing a human genome over time, and of the growth of the Sequence Read Archive. You can see the plots at [dev.databio.org/seqcosts](https://dev.databio.org/seqcosts/).
 
 ## Motivation
 
-I like to use these plots showing the rapid decrease in sequencing costs in lectures and presentations, or the rapid growth of available sequences, but it was a challenge to keep the plots up-to-date. The plots and data provided directly from NHGRI was not amenable to be permanently linked in a lecture that would auto update, because URLs would change, new plots would be produced rather than updating old links with new data, etc. To make it more useful, I needed a stable URL for data and visualization. So, I made one and put it here so that anyone can update the data. I have simply reformatted the data to make it more FAIR; instead of an excel spreadsheet and an graphical image, I provide an API to access the data, and a vega-lite dynamic plot that just retrieves that data. This, hosted in a persistent spot, makes it possible to produce presentations that are always automatically up-to-date.
+I like to use these plots showing the rapid decrease in sequencing costs in lectures and presentations, or the rapid growth of available sequences, but it was a challenge to keep the plots up-to-date. The plots and data here update themselves, so you can just embed them.
 
-## Use
+## Data sources
 
-You can get the raw CSV data at:
-- Costs: [https://databio.org/seqcosts/data/sequencing_cost.csv](https://databio.org/seqcosts/data/sequencing_cost.csv).
-- SRA content: [https://databio.org/seqcosts/data/sra_stat.csv](https://databio.org/seqcosts/data/sra_stat.csv).
+The plots draw on three data files:
 
-## View
+- **NHGRI cost per genome**: the classic series from [NHGRI DNA sequencing costs](https://www.genome.gov/about-genomics/fact-sheets/DNA-Sequencing-Costs-Data). NHGRI stopped adding data in May 2022. A script in [databio/everyday-genomics](https://github.com/databio/everyday-genomics) pulls it each month, in case NHGRI starts again.
+- **Reported prices**: published prices for sequencing one human genome, which continue the record after NHGRI stopped. These live in this repository, in [data/reported_wgs_costs.csv](data/reported_wgs_costs.csv).
+- **SRA size**: the total bytes stored in the [Sequence Read Archive](https://www.ncbi.nlm.nih.gov/sra/docs/sragrowth/), also pulled by a script in everyday-genomics.
 
-You can view corresponding vega-lite visualizations at:
-- Costs: [https://databio.org/seqcosts/cost.html](https://databio.org/seqcosts/cost.html).
-- SRA data: [https://databio.org/seqcosts/sra.html](https://databio.org/seqcosts/sra.html).
+The reported prices are not the same kind of number as the NHGRI series. NHGRI measured what its own sequencing centers actually spent. A reported price is what a vendor, a sequencing facility or a study *says* a genome costs, so vendor claims in particular run lower than real costs. The plot shows the two as separate series for that reason.
 
-## Embed
+## Using the data
 
-If you want to use the plot in a presentation or web page, you have two options
+You can get the raw CSV data at these URLs:
+
+- Reported prices: [https://dev.databio.org/seqcosts/data/reported_wgs_costs.csv](https://dev.databio.org/seqcosts/data/reported_wgs_costs.csv)
+- NHGRI cost per genome: [https://dev.databio.org/everyday-genomics/data/sequencing_cost_per_genome.csv](https://dev.databio.org/everyday-genomics/data/sequencing_cost_per_genome.csv)
+- NHGRI cost per megabase: [https://dev.databio.org/everyday-genomics/data/sequencing_cost_per_mb.csv](https://dev.databio.org/everyday-genomics/data/sequencing_cost_per_mb.csv)
+- SRA bytes: [https://dev.databio.org/everyday-genomics/data/sra_bytes.csv](https://dev.databio.org/everyday-genomics/data/sra_bytes.csv)
+
+Each row of the reported prices file is one published price, with these columns:
+
+- `date`: the day the price was published, or the snapshot date for an archived page.
+- `cost_usd`: the price for one genome, in US dollars.
+- `coverage`: the sequencing depth the source states, such as `30` for 30x.
+- `platform` and `organization`: the instrument or product, and who states the price.
+- `scope`: what the price includes. It is `reagents` (consumables only), `sequencing` (library prep and sequencing), `full` (sample to delivered data) or `unspecified`.
+- `kind`: `vendor_claim`, `list_price`, `study_estimate` or `consumer_price`.
+- `source_url` and `quote`: the page the price comes from, and the sentence on that page that states it.
+- `added`: the day the row was added.
+
+## Viewing the plots
+
+You can view full-page vega-lite visualizations at these URLs:
+
+- Costs: [https://dev.databio.org/seqcosts/cost.html](https://dev.databio.org/seqcosts/cost.html)
+- SRA data: [https://dev.databio.org/seqcosts/sra.html](https://dev.databio.org/seqcosts/sra.html)
+
+## Embedding a plot
+
+If you want to use a plot in a presentation or web page, you have two options.
 
 ### Use javascript directly
 
-You can look at how I embedded it in the html pages above and just do something similar to use the underlying data however you want.
+You can look at how I embedded it in the html pages above and do something similar. First load the scripts inside `<head>`, then add a holding `<div>` and call the plot function on it, like this:
 
-### Use an iframe.
+```html
+<script src="https://dev.databio.org/seqcosts/plot.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vega@5.20.2"></script>
+<script src="https://cdn.jsdelivr.net/npm/vega-lite@5.1.1"></script>
+<script src="https://cdn.jsdelivr.net/npm/vega-embed@6.18.2"></script>
+
+<div id="vis"></div>
+<script>
+  plotSequenceCosts('vis')   // or plotSRAStats('vis')
+</script>
+```
+
+### Use an iframe
 
 You can embed the HTML page using an `<iframe>` like this:
 
-```
-<iframe src="https://databio.org/seqcosts/sra.html" width="950" height="550"></iframe>
-<a style="font-size:0.6em" href="https://databio.org/seqcosts">databio.org/seqcosts</a>
+```html
+<iframe src="https://dev.databio.org/seqcosts/sra.html" width="950" height="550"></iframe>
+<a style="font-size:0.6em" href="https://dev.databio.org/seqcosts">dev.databio.org/seqcosts</a>
 ```
 
-## Update
+## How the reported prices are updated
 
-If you use this and notice it's not updated, please add any new rows to `data/sequencing_costs.csv` via Pull Request.
+Four times a year, a GitHub Action ([scheduled-cost-update.yml](.github/workflows/scheduled-cost-update.yml)) asks an AI model to search for newly published prices and to fill empty quarters from the Wayback Machine. It follows the written procedure in [automation/update-costs.md](automation/update-costs.md). Every row has to quote the sentence on the source page that states the price.
+
+A second model then opens each new source and removes any row it cannot confirm, following [automation/review-costs.md](automation/review-costs.md). The result arrives as a pull request, and nothing is added until a person merges it.
+
+You can check the data file yourself. The first command checks the format of every row, and the second opens each source page and looks for its quote:
+
+```console
+python3 scripts/validate.py
+python3 scripts/check_source.py
+```
+
+If you know of a published price that is missing, you can just add a row to `data/reported_wgs_costs.csv` via pull request.

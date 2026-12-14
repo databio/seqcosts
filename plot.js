@@ -1,112 +1,87 @@
-var plotSequenceCosts = async (plotElement, width=500, height=300) => {
-  // retrieve data
-  var seqCostData = await fetch("https://databio.org/seqcosts/data/sequencing_cost.csv").then(
-    response => response.text()).then(
-    response => { 
-      return response
-    })
+// Data lives in two places, both served from GitHub Pages:
+//   NHGRI cost series and SRA size: databio/everyday-genomics (script-updated)
+//   reported prices since NHGRI stopped: this repo (AI-researched, each row sourced)
+var EVERYDAY_GENOMICS_DATA = "https://dev.databio.org/everyday-genomics/data/"
+var SEQCOSTS_DATA = "https://dev.databio.org/seqcosts/data/"
 
+var seqcostsConfig = {
+  "axis": {
+    "titleFont": "Arial",
+    "titleFontWeight": 400,
+    "titleFontSize": 16,
+    "titlePadding": 5,
+    "labelFont": "Arial",
+    "labelFontSize": 12,
+    "grid": false
+   },
+  "legend": {"labelFont": "Arial", "titleFont": "Arial"},
+  "header": {"labelFont": "Arial", "titleFont": "Arial"},
+  "mark": {"font": "Arial"},
+  "title": {
+    "font": "Arial",
+    "subtitleFont": "Arial",
+    "fontWeight": 400,
+    "fontSize": 20,
+  },
+}
+
+var plotSequenceCosts = async (plotElement, width=500, height=300) => {
   var linePlot = {
     "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-    "data": { 
-      "values": seqCostData,
-      "format": {
-        "type": "csv", 
-      }
-    },
-    "config": {
-      "axis": {
-        "titleFont": "Arial", 
-        "titleFontWeight": 400,
-        "titleFontSize": 16,
-        "titlePadding": 5,
-        "labelFont": "Arial",
-        "labelFontSize": 12,
-        "grid": false
-       },
-      "legend": {"labelFont": "Arial", "titleFont": "Arial"},
-      "header": {"labelFont": "Arial", "titleFont": "Arial"},
-      "mark": {"font": "Arial"},
-      "title": {
-        "font": "Arial",
-        "subtitleFont": "Arial",
-        "fontWeight": 400,
-        "fontSize": 20,
-      },
-    },
-    "title": "Sequencing costs over time",
-    "mark": "line",
+    "config": seqcostsConfig,
+    "title": "Cost to sequence a human genome",
     "width": width,
     "height": height,
-    "encoding": {
-      "y": {
-        "field": "cost_per_mb",
-        "type": "quantitative",
-        "scale": {"type": "log"},
-        "axis": {
-          "title": "Cost per MB ($)",
-          "labels": null,
+    "layer": [
+      {
+        "data": {"url": EVERYDAY_GENOMICS_DATA + "sequencing_cost_per_genome.csv"},
+        "transform": [{"calculate": "'NHGRI (ended 2022)'", "as": "series"}],
+        "mark": "line",
+        "encoding": {
+          "x": {"field": "date", "type": "temporal", "axis": {"title": "Date", "labelAngle": -90}},
+          "y": {"field": "value", "type": "quantitative", "scale": {"type": "log"},
+                "axis": {"title": "Cost per genome ($)", "format": "~s"}},
+          "color": {"field": "series", "type": "nominal", "title": null}
         }
       },
-      "x": {
-        "field": "date",
-        "type": "temporal",
-        "timeUnit": "utcyearmonthdate",
-        "axis": {
-          "title": "Date",
-          "labelAngle": -90,
+      {
+        "data": {"url": SEQCOSTS_DATA + "reported_wgs_costs.csv"},
+        "transform": [{"calculate": "'Reported price: ' + replace(datum.kind, '_', ' ')", "as": "series"}],
+        "mark": {"type": "point", "filled": true, "size": 40, "opacity": 0.8},
+        "encoding": {
+          "x": {"field": "date", "type": "temporal"},
+          "y": {"field": "cost_usd", "type": "quantitative"},
+          "color": {"field": "series", "type": "nominal", "title": null},
+          "href": {"field": "source_url"},
+          "tooltip": [
+            {"field": "date", "type": "temporal", "format": "%Y-%m-%d"},
+            {"field": "cost_usd", "type": "quantitative", "title": "US dollars", "format": ","},
+            {"field": "coverage"},
+            {"field": "platform"},
+            {"field": "organization"},
+            {"field": "scope"},
+            {"field": "kind"}
+          ]
         }
       }
-    }
+    ]
   }
 
-  vegaEmbed(view='#'+plotElement, spec=linePlot, vgSpec={"renderer": "svg", "scaleFactor": 0.6})
+  vegaEmbed('#'+plotElement, linePlot, {"renderer": "svg", "scaleFactor": 0.6})
 }
 
 var plotSRAStats = async (plotElement, width=800, height=300) => {
-  // retrieve data
-  var sraData = await fetch(
-    "https://databio.org/seqcosts/data/sra_stat.csv").then(
-    response => response.text()).then(
-    response => { 
-      return response
-    })
-
   var linePlot = {
     "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
-    "data": { 
-      "values": sraData,
-      "format": {
-        "type": "csv", 
-      }
-    },
-    "config": {
-      "axis": {
-        "titleFont": "Arial", 
-        "titleFontWeight": 400,
-        "titleFontSize": 16,
-        "titlePadding": 5,
-        "labelFont": "Arial",
-        "labelFontSize": 12,
-        "grid": false
-       },
-      "legend": {"labelFont": "Arial", "titleFont": "Arial"},
-      "header": {"labelFont": "Arial", "titleFont": "Arial"},
-      "mark": {"font": "Arial"},
-      "title": {
-        "font": "Arial",
-        "subtitleFont": "Arial",
-        "fontWeight": 400,
-        "fontSize": 20,
-      },
-    },
+    "data": {"url": EVERYDAY_GENOMICS_DATA + "sra_bytes.csv"},
+    "config": seqcostsConfig,
     "title": "Sequence Read Archive growth",
     "mark": "line",
     "width": width,
     "height": height,
     "transform": [
       { 
-        "calculate": "datum.bytes / 1000000000000",
+        "calculate": "datum.value / 1000000000000",
         "as": "terabytes"
       }
     ],
@@ -116,14 +91,13 @@ var plotSRAStats = async (plotElement, width=800, height=300) => {
         "type": "quantitative",
         "scale": {"type": "log"},
         "axis": {
-          "title": "TeraBytes in SRA",
-          "labels": null
+          "title": "Terabytes in SRA",
+          "format": "~s"
         }
       },
       "x": {
         "field": "date",
         "type": "temporal",
-        "timeUnit": "utcyearmonthdate",
         "axis": {
           "title": "Date",
           "labelAngle": -90 
@@ -132,5 +106,5 @@ var plotSRAStats = async (plotElement, width=800, height=300) => {
     }
   }
 
-  vegaEmbed('#'+plotElement, linePlot, vgSpec={"renderer": "svg", "scaleFactor": 0.6})
+  vegaEmbed('#'+plotElement, linePlot, {"renderer": "svg", "scaleFactor": 0.6})
 }
