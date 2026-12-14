@@ -7,6 +7,18 @@ sequencing one human genome, each tied to a source a person can open and read.
 You add rows to `data/reported_wgs_costs.csv`. A second model then checks every
 row you add against its source, and a person merges the result.
 
+## How this run works
+
+This is an unattended run: the first time you stop, the run is over and
+whatever is in the data file is published. So:
+
+- Run every command in the foreground and wait for it. Never start a
+  background command, and never stop to wait for one.
+- Keep each command under about 90 seconds. Fetch a few pages per command
+  (at most 8 Wayback snapshots, with the 5-second pauses), not dozens.
+- Do not finish until the new rows are written to the file and both checks in
+  step 5 have passed.
+
 ## Scope
 
 You may change only `data/reported_wgs_costs.csv`, and only by adding rows.

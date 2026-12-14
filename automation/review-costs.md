@@ -6,6 +6,12 @@ opened a pull request. Check every added row against its source yourself and
 keep only the rows you can confirm. Be strict: a wrong price in this file gets
 shown in lectures and papers, while a missed price is found again next quarter.
 
+This is an unattended run: the first time you stop, the run is over and your
+review is posted. Run every command in the foreground and wait for it; never
+start a background command or stop to wait for one. If the source check would
+take more than about 90 seconds, run it on a few rows at a time with `--url`
+and `--quote`.
+
 ## Steps
 
 1. Read `automation/update-costs.md` for the rules. See what was added:
